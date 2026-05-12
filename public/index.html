@@ -1399,7 +1399,7 @@
                     transcript: lead.full_transcript,
                     summary: lead.transcript_summary,
                     sentiment: {
-                        label: lead.sentiment?.toLowerCase() || 'neutral',
+                        label: (lead.sentiment || 'NEUTRAL').toLowerCase(),
                         score: lead.sentiment_score || 0.5,
                         emoji: lead.sentiment === 'POSITIVE' ? '😊' : lead.sentiment === 'NEGATIVE' ? '😠' : '😐',
                         interest: lead.sentiment === 'POSITIVE' ? 'High' : lead.sentiment === 'NEGATIVE' ? 'Low' : 'Medium',
