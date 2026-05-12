@@ -2605,7 +2605,9 @@ ${body.replace(/</g, '&lt;').replace(/>/g, '&gt;')}
                                 <div style="display: flex; align-items: center; gap: 10px;">
                                     <span style="font-size: 24px;">${index === 0 ? '🥇' : index === 1 ? '🥈' : index === 2 ? '🥉' : '🏠'}</span>
                                     <div>
-                                        <div style="font-weight: 700; color: #1E3A8A; font-size: 16px;">${villa.name}</div>
+                                        <div style="font-weight: 700; color: #1E3A8A; font-size: 16px;">
+                                            ${villa.url ? `<a href="${villa.url}" target="_blank" style="color: #1E3A8A; text-decoration: none; border-bottom: 2px solid #3B82F6;">${villa.name} ↗</a>` : villa.name}
+                                        </div>
                                         <div style="font-size: 13px; color: #64748B;">${villa.location} • ${villa.type}</div>
                                     </div>
                                 </div>
