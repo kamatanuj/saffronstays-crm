@@ -1181,10 +1181,10 @@
         <button class="logout-btn" style="background: rgba(16, 185, 129, 0.3); color: #10b981;" onclick="showChangePasswordModal()">🔑 Change Password</button>
     </div>
         <div class="logo-container">
-            <img src="saffronstays-logo.jpg" alt="SaffronStays Logo">
+            <img src="saffronstays-logo.png" alt="SaffronStays Logo">
             <h1>LEADS CRM</h1>
         </div>
-        <div class="note">📅 Leads from D-Insights AI Voice Agent conversations</div>
+        <div class="note">📅 Leads from SaffronStays AI Voice Concierge Saffri conversations</div>
         
         <div class="stats">
             <div class="stat">
@@ -1231,9 +1231,33 @@
         <div class="pagination" id="pagination"></div>
 
         <div class="last-updated">
-            Last updated: May 9, 2026 (174 leads from RupeeBoss AI Voice Agent)<br>
+            Last updated: May 9, 2026 (4 leads from SaffronStays AI Voice Concierge Saffri)<br>
             <small>Source: D-Insights Agentic AI</small>
         </div>
+
+    <!-- Villa Recommendation Modal -->
+    <div class="login-modal" id="villaRecommendModal">
+        <div class="login-box" style="max-width: 900px; width: 95%; max-height: 90vh; overflow-y: auto;">
+            <div class="modal-header">
+                <h2>🏠 Smart Villa Recommendations</h2>
+                <button class="close-btn" onclick="closeVillaRecommendations()">×</button>
+            </div>
+            <div class="modal-body">
+                <div id="villa-lead-info" style="margin-bottom: 20px; padding: 15px; background: #F1F5F9; border-radius: 8px; border-left: 4px solid #8B5CF6;">
+                    <div id="villa-lead-name" style="font-size: 18px; font-weight: bold; color: #1E3A8A; margin-bottom: 5px;"></div>
+                    <div id="villa-lead-details" style="color: #64748B; font-size: 14px;"></div>
+                </div>
+                
+                <div id="villa-match-reason" style="margin-bottom: 20px; padding: 12px; background: #EDE9FE; border-radius: 8px; color: #5B21B6; font-size: 14px;">
+                    <strong>🎯 Match Analysis:</strong> <span id="match-analysis-text">Analyzing preferences...</span>
+                </div>
+                
+                <div id="villa-recommendations-list" style="display: flex; flex-direction: column; gap: 15px;">
+                    <!-- Villa cards will be inserted here -->
+                </div>
+            </div>
+        </div>
+    </div>
 
     <script>
         // Follow-ups data embedded (merged with localStorage)
@@ -1384,7 +1408,7 @@
                 const resp = await fetch('dashboard_data.json?v=' + new Date().getTime());
                 const data = await resp.json();
                 
-                // Transform SaffronStays data to match Rupeeboss CRM format
+                // Transform SaffronStays data to match CRM format
                 allData = (data.leads || []).map(lead => {
                     return {
                         id: lead.id,
@@ -1567,7 +1591,7 @@
             const topic = lead.title || 'Loan Inquiry';
             const phone = lead.phone || 'N/A';
             
-            return `${name} contacted SaffronStays regarding ${topic}. Phone: ${phone}. Please review the transcript for full details.`;
+            return `${name} contacted RupeeBoss regarding ${topic}. Phone: ${phone}. Please review the transcript for full details.`;
         }
 
         function generateTranscript(lead) {
@@ -1712,53 +1736,52 @@
             }
             
             // Create the email
-            const emailReply = `Dear ${name === 'Unknown' ? 'Guest' : name},
+            const emailReply = `Dear ${name === 'Unknown' ? 'Customer' : name},
 
-Thank you for your interest in SaffronStays luxury villas!
+Thank you for contacting RupeeBoss Financial Services regarding your ${loanType} inquiry.
 
-Based on your conversation with our AI concierge, Saffri, we would love to help you find the perfect villa for your getaway.${personalizationDetails}
+We have reviewed your conversation with our AI assistant, Riya, and would like to follow up with you personally to provide the best loan options tailored to your needs.${personalizationDetails}
 
-Based on your requirements, our villa experts will:
-1. Check real-time availability for your preferred dates
-2. Share detailed villa images, amenities, and floor plans
-3. Provide customized packages including meals, activities, and celebrations
-4. Assist with transportation and local recommendations
-
-Your Inquiry Details:
-- Location: ${lead.location_interest || 'To be discussed'}
-- Dates: ${lead.dates || 'To be confirmed'}
-- Guests: ${lead.guests || 'To be confirmed'}
-- Villa Preference: ${lead.villa_name || 'To be recommended'}
-- Budget: ${lead.budget_range || 'To be discussed'}
+Based on the information shared, our loan experts will:
+1. Analyze your eligibility for ${loanType}
+2. Find the best interest rates from our partner banks (starting from 8.35% p.a.)
+3. Provide a customized repayment plan
+4. Guide you through the documentation process
 
 Next Steps:
-- Our villa specialist will contact you within 24 hours on ${phone || 'your registered number'}
-- We will share curated villa options with pricing
-- You can also reach us directly at 080-6916-0000
+- Our relationship manager will contact you within 24 hours on ${phone || 'your registered number'}
+- We will schedule a convenient time to discuss your requirements
+- You can also reach us directly at 1800267 629 6 or +91 83568 44010
 
-Why Choose SaffronStays:
-✓ 300+ handpicked luxury villas across India
-✓ Private pools, beach access, and stunning views
-✓ Dedicated caretaker and housekeeping
-✓ Customized celebrations (birthdays, anniversaries, weddings)
-✓ Pet-friendly and senior-friendly options available
-✓ Club Infinitum loyalty program for exclusive benefits
+Documents Required (keep ready):
+✓ KYC Documents (Aadhaar, PAN)
+✓ Income Proof (Salary slips / ITR / Bank statements)
+✓ Business Proof (if applicable)
+✓ Address Proof
 
-If you have any questions or would like to book immediately, please reply to this email or call our reservations team.
+Why Choose RupeeBoss:
+✓ 50+ partner banks and NBFCs
+✓ Loan amounts from ₹50,000 to ₹100 Crores
+✓ Minimal documentation
+✓ Quick disbursal (within 10-15 working days)
+✓ Competitive interest rates
+✓ Dedicated relationship manager
+
+If you have any questions or would like to expedite the process, please reply to this email or call our customer care.
 
 Reference ID: ${lead.id || 'N/A'}
 Conversation Date: ${lead.date}
 
 Best regards,
-Team SaffronStays
-📧 reservations@saffronstays.com
-📞 080-6916-0000 (Toll-Free)
+Team RupeeBoss
+📧 care@saffronstays.com
+📞 1800267 629 6 (Toll-Free) | +91 83568 44010
 🌐 www.saffronstays.com
 
 ---
-This email was generated based on your conversation with SaffronStays AI Concierge Saffri on ${lead.date}. Please do not reply directly to this automated message. Contact our team using the details above.`;
+This email was generated based on your conversation with RupeeBoss AI Assistant on ${lead.date}. Please do not reply directly to this automated message. Contact our team using the details above.`;
             
-            const subject = `Your SaffronStays Villa Inquiry - Follow-up from Saffri`;
+            const subject = `Follow-up: Your ${loanType} Inquiry - RupeeBoss Financial Services`;
             
             // Log this email as a follow-up
             logEmailAsFollowUp(leadId, emailReply);
@@ -1999,6 +2022,9 @@ ${body.replace(/</g, '&lt;').replace(/>/g, '&gt;')}
                             <button class="btn-expand docs" onclick="openDocManager('${leadId}')">
                                 📄 Docs
                             </button>
+                            <button class="btn-expand recommend" onclick="showVillaRecommendations('${leadId}')" style="background: linear-gradient(135deg, #8B5CF6 0%, #7C3AED 100%); color: white; font-weight: 700;">
+                                🏠 Smart Match
+                            </button>
                             <button class="btn-delete" onclick="deleteLead('${leadId}')">🗑️ Delete</button>
                         </div>
                     </div>
@@ -2226,7 +2252,295 @@ ${body.replace(/</g, '&lt;').replace(/>/g, '&gt;')}
             window.scrollTo({top: 0, behavior: 'smooth'});
         }
         
+        function goToPage(page) {
+            currentPage = page;
+            expandedLead = null;
+            renderTable();
+            window.scrollTo({top: 0, behavior: 'smooth'});
+        }
+        
         checkAuth();
+        
+        // ==========================================
+        // SMART VILLA RECOMMENDATION ENGINE
+        // ==========================================
+        
+        let villaInventory = [];
+        let currentRecommendLead = null;
+        
+        // Load villa inventory
+        async function loadVillaInventory() {
+            try {
+                const resp = await fetch('villa_inventory.json?v=' + new Date().getTime());
+                const data = await resp.json();
+                villaInventory = data.villas || [];
+                console.log('🏠 Loaded', villaInventory.length, 'villas into recommendation engine');
+            } catch (err) {
+                console.error('Error loading villa inventory:', err);
+            }
+        }
+        
+        // Smart matching algorithm
+        function calculateVillaMatchScore(lead, villa) {
+            let score = 0;
+            let reasons = [];
+            
+            // 1. Location match (weight: 40)
+            if (lead.location_interest) {
+                const leadLoc = lead.location_interest.toLowerCase();
+                const villaLoc = villa.location.toLowerCase();
+                const villaRegion = villa.region.toLowerCase();
+                
+                if (villaLoc.includes(leadLoc) || leadLoc.includes(villaLoc)) {
+                    score += 40;
+                    reasons.push(`📍 Exact location match: ${villa.location}`);
+                } else if (villaRegion.includes(leadLoc) || leadLoc.includes(villaRegion)) {
+                    score += 25;
+                    reasons.push(`🗺️ Region match: ${villa.region}`);
+                } else if (villa.tags.some(tag => tag.includes(leadLoc))) {
+                    score += 20;
+                    reasons.push(`🏷️ Tagged for ${lead.location_interest}`);
+                }
+            }
+            
+            // 2. Guest capacity match (weight: 25)
+            if (lead.guests) {
+                const guests = parseInt(lead.guests);
+                if (guests <= villa.max_guests) {
+                    score += 25;
+                    reasons.push(`👥 Fits ${guests} guests (max ${villa.max_guests})`);
+                } else if (guests <= villa.max_guests + 2) {
+                    score += 15;
+                    reasons.push(`👥 Slightly tight but fits ${guests} guests`);
+                }
+            } else {
+                // No guest info - medium score for flexibility
+                score += 15;
+                reasons.push(`👥 Flexible capacity (${villa.max_guests} max)`);
+            }
+            
+            // 3. Budget match (weight: 20)
+            if (lead.budget_range) {
+                const budget = lead.budget_range.toLowerCase();
+                if (budget.includes('ultra') || budget.includes('no constraint')) {
+                    if (villa.price_category === 'Ultra-Luxury' || villa.price_category === 'Luxury') {
+                        score += 20;
+                        reasons.push(`💰 Matches luxury budget`);
+                    }
+                } else if (budget.includes('luxury') || budget.includes('premium')) {
+                    if (villa.price_category === 'Luxury' || villa.price_category === 'Premium') {
+                        score += 20;
+                        reasons.push(`💰 Budget match: ${villa.price_category}`);
+                    }
+                } else if (budget.includes('standard') || budget.includes('economy')) {
+                    if (villa.price_category === 'Standard') {
+                        score += 20;
+                        reasons.push(`💰 Budget-friendly option`);
+                    }
+                }
+            } else {
+                score += 10;
+                reasons.push(`💰 Price: ₹${villa.price_per_night.toLocaleString()}/night`);
+            }
+            
+            // 4. Villa preference match (weight: 15)
+            if (lead.villa_name) {
+                const villaPref = lead.villa_name.toLowerCase();
+                if (villa.name.toLowerCase().includes(villaPref) || villaPref.includes(villa.name.toLowerCase())) {
+                    score += 15;
+                    reasons.push(`🏡 Matches requested villa`);
+                } else if (villa.tags.some(tag => villaPref.includes(tag) || tag.includes(villaPref))) {
+                    score += 10;
+                    reasons.push(`🏡 Similar type requested`);
+                }
+            }
+            
+            return { score, reasons, matchPercentage: Math.min(100, Math.round(score)) };
+        }
+        
+        // Get recommendations for a lead
+        function getVillaRecommendations(lead) {
+            if (!villaInventory.length) return [];
+            
+            const scored = villaInventory.map(villa => {
+                const match = calculateVillaMatchScore(lead, villa);
+                return {
+                    villa,
+                    score: match.score,
+                    reasons: match.reasons,
+                    matchPercentage: match.matchPercentage
+                };
+            });
+            
+            // Sort by score descending
+            scored.sort((a, b) => b.score - a.score);
+            
+            return scored;
+        }
+        
+        // Show recommendations modal
+        async function showVillaRecommendations(leadId) {
+            const lead = allData.find(r => (r.date + (r.phone || '') + (r.title || '')) === leadId);
+            if (!lead) {
+                alert('Lead not found!');
+                return;
+            }
+            
+            currentRecommendLead = lead;
+            
+            // Load villa inventory if not loaded
+            if (!villaInventory.length) {
+                await loadVillaInventory();
+            }
+            
+            // Populate lead info
+            document.getElementById('villa-lead-name').textContent = lead.name || 'Unknown';
+            document.getElementById('villa-lead-details').innerHTML = `
+                📍 ${lead.location_interest || 'Location TBD'} | 
+                👥 ${lead.guests || '?'} guests | 
+                📅 ${lead.dates || 'Dates TBD'} | 
+                💰 ${lead.budget_range || 'Budget TBD'}
+            `;
+            
+            // Get recommendations
+            const recommendations = getVillaRecommendations(lead);
+            
+            // Update match analysis
+            const analysisText = recommendations.length > 0 
+                ? `Found ${recommendations.length} villas. Top match: ${recommendations[0].matchPercentage}% compatibility`
+                : 'No villas available in inventory';
+            document.getElementById('match-analysis-text').textContent = analysisText;
+            
+            // Render villa cards
+            const container = document.getElementById('villa-recommendations-list');
+            
+            if (recommendations.length === 0) {
+                container.innerHTML = `
+                    <div style="text-align: center; padding: 40px; color: #94A3B8;">
+                        <h3>🏠 No Villas Found</h3>
+                        <p>The villa inventory is empty. Please check back later.</p>
+                    </div>
+                `;
+            } else {
+                container.innerHTML = recommendations.slice(0, 5).map((rec, index) => {
+                    const villa = rec.villa;
+                    const matchColor = rec.matchPercentage >= 80 ? '#10B981' : rec.matchPercentage >= 60 ? '#F59E0B' : '#EF4444';
+                    const matchLabel = rec.matchPercentage >= 80 ? 'Excellent Match' : rec.matchPercentage >= 60 ? 'Good Match' : 'Possible Match';
+                    
+                    return `
+                        <div style="border: 2px solid ${matchColor}; border-radius: 12px; overflow: hidden; background: white;">
+                            <div style="display: flex; justify-content: space-between; align-items: center; padding: 12px 15px; background: ${matchColor}15; border-bottom: 1px solid ${matchColor}30;">
+                                <div style="display: flex; align-items: center; gap: 10px;">
+                                    <span style="font-size: 24px;">${index === 0 ? '🥇' : index === 1 ? '🥈' : index === 2 ? '🥉' : '🏠'}</span>
+                                    <div>
+                                        <div style="font-weight: 700; color: #1E3A8A; font-size: 16px;">${villa.name}</div>
+                                        <div style="font-size: 13px; color: #64748B;">${villa.location} • ${villa.type}</div>
+                                    </div>
+                                </div>
+                                <div style="text-align: right;">
+                                    <div style="font-size: 22px; font-weight: 700; color: ${matchColor};">${rec.matchPercentage}%</div>
+                                    <div style="font-size: 11px; color: ${matchColor}; font-weight: 600;">${matchLabel}</div>
+                                </div>
+                            </div>
+                            
+                            <div style="padding: 15px;">
+                                <div style="display: flex; gap: 15px; margin-bottom: 12px; flex-wrap: wrap;">
+                                    <span style="background: #DBEAFE; color: #1E40AF; padding: 4px 10px; border-radius: 20px; font-size: 12px; font-weight: 600;">🛏️ ${villa.bedrooms} BHK</span>
+                                    <span style="background: #DBEAFE; color: #1E40AF; padding: 4px 10px; border-radius: 20px; font-size: 12px; font-weight: 600;">👥 Max ${villa.max_guests}</span>
+                                    <span style="background: #FEF3C7; color: #92400E; padding: 4px 10px; border-radius: 20px; font-size: 12px; font-weight: 600;">💰 ₹${villa.price_per_night.toLocaleString()}/night</span>
+                                    <span style="background: ${villa.price_category === 'Ultra-Luxury' ? '#FCE7F3' : villa.price_category === 'Luxury' ? '#E0E7FF' : '#F3F4F6'}; color: ${villa.price_category === 'Ultra-Luxury' ? '#BE185D' : villa.price_category === 'Luxury' ? '#3730A3' : '#374151'}; padding: 4px 10px; border-radius: 20px; font-size: 12px; font-weight: 600;">${villa.price_category}</span>
+                                </div>
+                                
+                                <div style="margin-bottom: 12px;">
+                                    <strong style="color: #1E3A8A; font-size: 13px;">✨ Highlights:</strong>
+                                    <ul style="margin: 5px 0 0 18px; color: #475569; font-size: 13px; line-height: 1.6;">
+                                        ${villa.highlights.map(h => `<li>${h}</li>`).join('')}
+                                    </ul>
+                                </div>
+                                
+                                <div style="margin-bottom: 12px;">
+                                    <strong style="color: #1E3A8A; font-size: 13px;">🎯 Why this matches:</strong>
+                                    <ul style="margin: 5px 0 0 18px; color: #5B21B6; font-size: 12px; line-height: 1.6;">
+                                        ${rec.reasons.map(r => `<li>${r}</li>`).join('')}
+                                    </ul>
+                                </div>
+                                
+                                <div style="display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 12px;">
+                                    ${villa.amenities.slice(0, 6).map(a => `<span style="background: #F1F5F9; color: #475569; padding: 3px 8px; border-radius: 6px; font-size: 11px;">${a}</span>`).join('')}
+                                    ${villa.amenities.length > 6 ? `<span style="background: #F1F5F9; color: #475569; padding: 3px 8px; border-radius: 6px; font-size: 11px;">+${villa.amenities.length - 6} more</span>` : ''}
+                                </div>
+                                
+                                <div style="display: flex; gap: 10px; margin-top: 15px;">
+                                    <button onclick="shareVillaWithLead('${villa.id}', '${villa.name}')" style="flex: 1; padding: 10px; background: linear-gradient(135deg, #8B5CF6 0%, #7C3AED 100%); color: white; border: none; border-radius: 8px; font-weight: 700; cursor: pointer; font-size: 14px;">
+                                        📤 Share with Lead
+                                    </button>
+                                    <button onclick="bookVillaForLead('${villa.id}', '${villa.name}')" style="flex: 1; padding: 10px; background: linear-gradient(135deg, #10B981 0%, #059669 100%); color: white; border: none; border-radius: 8px; font-weight: 700; cursor: pointer; font-size: 14px;">
+                                        📅 Book Now
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    `;
+                }).join('');
+            }
+            
+            // Show modal
+            document.getElementById('villaRecommendModal').classList.add('show');
+        }
+        
+        function closeVillaRecommendations() {
+            document.getElementById('villaRecommendModal').classList.remove('show');
+            currentRecommendLead = null;
+        }
+        
+        function shareVillaWithLead(villaId, villaName) {
+            if (!currentRecommendLead) return;
+            
+            const leadId = currentRecommendLead.date + (currentRecommendLead.phone || '') + (currentRecommendLead.title || '');
+            
+            // Log as follow-up
+            const followUps = JSON.parse(localStorage.getItem('saffronstays_followups') || '{}');
+            if (!followUps[leadId]) followUps[leadId] = [];
+            
+            followUps[leadId].push({
+                id: Date.now(),
+                type: 'email',
+                content: `Shared villa recommendation: ${villaName} (ID: ${villaId})`,
+                date: new Date().toISOString(),
+                nextFollowUpDate: '',
+                status: 'completed'
+            });
+            
+            localStorage.setItem('saffronstays_followups', JSON.stringify(followUps));
+            
+            alert(`✅ Villa "${villaName}" shared with ${currentRecommendLead.name || 'lead'} and logged as follow-up!`);
+        }
+        
+        function bookVillaForLead(villaId, villaName) {
+            if (!currentRecommendLead) return;
+            
+            const leadId = currentRecommendLead.date + (currentRecommendLead.phone || '') + (currentRecommendLead.title || '');
+            
+            // Log as follow-up
+            const followUps = JSON.parse(localStorage.getItem('saffronstays_followups') || '{}');
+            if (!followUps[leadId]) followUps[leadId] = [];
+            
+            followUps[leadId].push({
+                id: Date.now(),
+                type: 'call',
+                content: `Booking initiated for villa: ${villaName} (ID: ${villaId}). Lead interested in proceeding with reservation.`,
+                date: new Date().toISOString(),
+                nextFollowUpDate: new Date(Date.now() + 24 * 60 * 60 * 1000).toISOString().split('T')[0],
+                status: 'pending'
+            });
+            
+            localStorage.setItem('saffronstays_followups', JSON.stringify(followUps));
+            
+            alert(`✅ Booking logged for "${villaName}"! Follow-up scheduled for tomorrow.\n\nNext step: Contact reservations team at 080-6916-0000`);
+        }
+        
+        // Load villa inventory on page load
+        loadVillaInventory();
         
         // Document Management Functions
         let currentDocLeadId = null;
