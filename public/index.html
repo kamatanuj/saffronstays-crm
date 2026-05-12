@@ -1240,7 +1240,7 @@
         <div class="login-box" style="max-width: 900px; width: 95%; max-height: 90vh; overflow-y: auto;">
             <div class="modal-header">
                 <h2>🏠 Smart Villa Recommendations</h2>
-                <button class="close-btn" onclick="closeVillaRecommendations()">×</button>
+                <button class="close-btn" onclick="closeVillaRecommendations()" style="font-size: 28px; font-weight: 700; color: #DC2626; background: #FEE2E2; width: 40px; height: 40px; border-radius: 50%; display: flex; align-items: center; justify-content: center; border: 2px solid #DC2626; cursor: pointer; transition: all 0.2s;">×</button>
             </div>
             <div class="modal-body">
                 <div id="villa-lead-info" style="margin-bottom: 20px; padding: 15px; background: #F1F5F9; border-radius: 8px; border-left: 4px solid #8B5CF6;">
@@ -1254,6 +1254,13 @@
                 
                 <div id="villa-recommendations-list" style="display: flex; flex-direction: column; gap: 15px;">
                     <!-- Villa cards will be inserted here -->
+                </div>
+                
+                <!-- Back to Leads Button -->
+                <div style="margin-top: 25px; padding-top: 20px; border-top: 2px solid #E2E8F0; text-align: center;">
+                    <button onclick="closeVillaRecommendations()" style="padding: 12px 30px; background: linear-gradient(135deg, #1E3A8A 0%, #3B82F6 100%); color: white; border: none; border-radius: 8px; font-weight: 700; font-size: 15px; cursor: pointer; display: inline-flex; align-items: center; gap: 8px; box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1); transition: all 0.2s;">
+                        🔙 Back to Leads List
+                    </button>
                 </div>
             </div>
         </div>

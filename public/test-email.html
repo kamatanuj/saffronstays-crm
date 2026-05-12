@@ -1,0 +1,205 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Test Email Generator</title>
+    <style>
+        body { font-family: Arial, sans-serif; padding: 20px; background: #F8FAFC; }
+        .btn { padding: 10px 20px; background: #1E3A8A; color: white; border: none; border-radius: 8px; cursor: pointer; }
+        .modal { display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.8); z-index: 1000; justify-content: center; align-items: center; }
+        .modal.show { display: flex; }
+        .modal-box { background: white; padding: 30px; border-radius: 16px; max-width: 700px; max-height: 90vh; overflow-y: auto; width: 90%; }
+        .email-field { padding: 10px 0; border-bottom: 1px solid #E2E8F0; }
+        .email-content { background: #F8FAFC; padding: 20px; border-radius: 8px; font-family: monospace; white-space: pre-wrap; line-height: 1.6; }
+    </style>
+</head>
+<body>
+    <h1>Test SaffronStays Email Generator</h1>
+    <p>Click the button to generate an email for a sample SaffronStays lead:</p>
+    <button class="btn" onclick="generateTestEmail()">📧 Generate Email for Anuj (Goa Lead)</button>
+    
+    <div id="emailModal" class="modal">
+        <div class="modal-box">
+            <h2>📧 Generated Email</h2>
+            <div class="email-field"><strong>To:</strong> Anuj</div>
+            <div class="email-field"><strong>Subject:</strong> <span id="subject"></span></div>
+            <div class="email-content" id="emailBody"></div>
+            <br>
+            <button class="btn" onclick="closeModal()">Close</button>
+        </div>
+    </div>
+    
+    <script>
+        // Sample lead data matching SaffronStays format
+        const sampleLead = {
+            id: "ss_0001",
+            name: "Anuj",
+            phone: "9820370923",
+            location_interest: "Goa",
+            dates: "23 - 31",
+            guests: 8,
+            budget_range: "No Constraint (Ultra-Luxury)",
+            villa_name: "ocean view estate",
+            date: "2026-05-12",
+            title: "Goa Villa Booking",
+            transcript: `agent: Good evening, this is Saffri. How can I assist you today?
+user: Saffri, I'd like to book a villa in North Goa by the beach side for eight people from 23rd May to 31st of May.
+agent: Namaste! Welcome to SaffronStays. I'm Saffri, your personal villa concierge. That sounds like a wonderful beachside celebration in North Goa! 
+user: Yeah, my name is Anuj, and telephone number is 9820370923. I'm looking to book a villa in North Goa facing the beach, for eight people from 23rd May to 31st May.
+agent: Thank you, Anuj! A beachfront villa in North Goa for eight people from 23rd to 31st May sounds absolutely lovely. Could you also let me know your budget range? We have options from economy to ultra-luxury villas.
+user: Budget is not a constraint, show me the perfect match for our group.
+agent: Excellent! With no budget constraints, I can show you some truly spectacular beachfront villas in North Goa that would be perfect for your group of eight. I'd highly recommend our premium beachfront properties like "The Ocean View Estate" or "Sunset Beach Villa" - both offer stunning sea views, private pools, and impeccable service.
+user: Give me details about ocean view estate.
+agent: The Ocean View Estate in North Goa is absolutely spectacular! It's a stunning 4-bedroom villa that can comfortably accommodate up to 8 guests, perfect for your group. The villa features breathtaking panoramic ocean views from every major room, including a private infinity pool that seems to merge with the Arabian Sea. It has 4 beautifully appointed bedrooms with en-suite bathrooms, a fully equipped modern kitchen, and spacious living areas with direct beach access. The property includes a dedicated caretaker, complimentary WiFi, air conditioning throughout, and housekeeping services. For dining, they offer excellent local Goan cuisine and can arrange special seafood feasts by the beach.
+user: Okay, can you check the availability for my dates?`,
+            summary: "Anuj requested a beachside villa in North Goa for 8 people from May 23-31 with no budget constraints. Interested in The Ocean View Estate."
+        };
+        
+        function generateTestEmail() {
+            const lead = sampleLead;
+            const name = lead.name || 'Guest';
+            const phone = lead.phone || '';
+            const transcript = lead.transcript || '';
+            const summary = lead.summary || '';
+            
+            // Extract info from transcript
+            let extractedInfo = {
+                location: lead.location_interest || '',
+                dates: lead.dates || '',
+                guests: lead.guests || '',
+                budget: lead.budget_range || '',
+                villaPreference: lead.villa_name || '',
+                occasion: '',
+                amenities: [],
+                specificRequests: []
+            };
+            
+            if (transcript) {
+                const lowerTranscript = transcript.toLowerCase();
+                
+                // Detect occasion
+                const occasions = {
+                    'birthday': 'Birthday Celebration',
+                    'anniversary': 'Anniversary Celebration', 
+                    'wedding': 'Wedding Celebration',
+                    'bachelor': 'Bachelor Party',
+                    'family': 'Family Vacation',
+                    'friends': 'Friends Getaway',
+                    'celebration': 'Special Celebration',
+                    'dinner': 'Special Dinner',
+                    'party': 'Party'
+                };
+                
+                for (const [keyword, occasion] of Object.entries(occasions)) {
+                    if (lowerTranscript.includes(keyword)) {
+                        extractedInfo.occasion = occasion;
+                        break;
+                    }
+                }
+                
+                // Detect amenities
+                const amenityKeywords = {
+                    'pool': 'Private Pool',
+                    'beach': 'Beach Access',
+                    'ocean view': 'Ocean View',
+                    'caretaker': 'Caretaker Service',
+                    'cook': 'Private Chef',
+                    'chef': 'Private Chef',
+                    'bbq': 'BBQ Setup'
+                };
+                
+                for (const [keyword, amenity] of Object.entries(amenityKeywords)) {
+                    if (lowerTranscript.includes(keyword)) {
+                        if (!extractedInfo.amenities.includes(amenity)) {
+                            extractedInfo.amenities.push(amenity);
+                        }
+                    }
+                }
+                
+                // Detect specific requests
+                if (/budget\s*(?:is\s*)?(?:not\s*a?\s*)?(?:constraint|issue)/i.test(transcript)) {
+                    extractedInfo.specificRequests.push('No budget constraints');
+                }
+                if (/(?:looking for|want|need)\s*(?:a?)\s*(?:beachside|beachfront)/i.test(transcript)) {
+                    extractedInfo.specificRequests.push('Beachfront property preferred');
+                }
+            }
+            
+            // Build personalization
+            let personalizationDetails = '';
+            if (extractedInfo.guests) personalizationDetails += `\n• Group Size: ${extractedInfo.guests} guests`;
+            if (extractedInfo.dates) personalizationDetails += `\n• Travel Dates: ${extractedInfo.dates}`;
+            if (extractedInfo.budget) personalizationDetails += `\n• Budget Range: ${extractedInfo.budget}`;
+            if (extractedInfo.occasion) personalizationDetails += `\n• Occasion: ${extractedInfo.occasion}`;
+            if (extractedInfo.amenities.length > 0) personalizationDetails += `\n• Preferred Amenities: ${extractedInfo.amenities.join(', ')}`;
+            if (extractedInfo.specificRequests.length > 0) personalizationDetails += `\n• Special Requests: ${extractedInfo.specificRequests.join(', ')}`;
+            if (extractedInfo.villaPreference) personalizationDetails += `\n• Villa Interest: ${extractedInfo.villaPreference}`;
+            
+            const locationContext = extractedInfo.location ? `your ${extractedInfo.location} getaway` : 'your luxury villa stay';
+            
+            // Create email
+            const emailReply = `Dear ${name === 'Unknown' ? 'Guest' : name},
+
+Thank you for choosing SaffronStays for ${locationContext}!
+
+We have carefully reviewed your conversation with our AI concierge, Saffri, and would love to personally assist you in finding the perfect villa.${personalizationDetails}
+
+Based on your interest in Goa, we recommend:
+
+🏆 TOP PICK: The Ocean View Estate, North Goa
+   → 4-bedroom beachfront villa with infinity pool
+   → Panoramic Arabian Sea views from every room
+   → Direct beach access with seafood dining
+   → Perfect for ${extractedInfo.guests || 'your group'} guests
+
+🌅 ALSO CONSIDER: Sunset Beach Villa, North Goa  
+   → 3-bedroom with private pool and sunset views
+   → Beachfront BBQ setup and pet-friendly
+   → Great for groups seeking luxury beach experience
+
+WHAT WE'LL DO FOR YOU:
+✓ Check real-time availability for your dates (${extractedInfo.dates || 'to be confirmed'})
+✓ Share detailed villa images, floor plans, and 360° virtual tours
+✓ Create a customized package including meals, activities, and celebrations
+✓ Assist with transportation from airport/station to the villa
+✓ Provide local recommendations for restaurants, attractions, and experiences
+
+YOUR BOOKING BENEFITS:
+✓ Dedicated villa concierge throughout your stay
+✓ Caretaker and housekeeping included
+✓ Customized meal plans (local cuisine, continental, or special dietary)
+✓ Flexible cancellation policy up to 7 days before check-in
+✓ Club Infinitum loyalty points for future bookings
+
+NEXT STEPS:
+→ Our villa specialist will contact you within 24 hours on ${phone || 'your registered number'}
+→ We'll share curated villa options with exact pricing and availability
+→ You can also reach us directly at 080-6916-0000 for immediate assistance
+
+Reference ID: ${lead.id || 'N/A'}
+Conversation Date: ${lead.date}
+Inquiry Summary: ${summary || lead.title || 'Villa booking inquiry'}
+
+Looking forward to hosting you at SaffronStays!
+
+Best regards,
+Team SaffronStays
+📧 reservations@saffronstays.com
+📞 080-6916-0000 (Toll-Free)
+🌐 www.saffronstays.com
+
+---
+This email was generated based on your conversation with Saffri, our AI Villa Concierge on ${lead.date}. Please do not reply directly to this automated message. Contact our reservations team using the details above.`;
+            
+            const subject = `Your SaffronStays Villa Inquiry - Personalized Recommendations for ${extractedInfo.location || 'Your Stay'}`;
+            
+            document.getElementById('subject').textContent = subject;
+            document.getElementById('emailBody').textContent = emailReply;
+            document.getElementById('emailModal').classList.add('show');
+        }
+        
+        function closeModal() {
+            document.getElementById('emailModal').classList.remove('show');
+        }
+    </script>
+</body>
+</html>

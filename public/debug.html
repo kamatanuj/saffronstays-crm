@@ -1,0 +1,26 @@
+<!DOCTYPE html>
+<html>
+<head><title>Debug</title></head>
+<body>
+<h1>Debug Login</h1>
+<script>
+// Test if the login function works
+const USERS = {
+    'admin': { password: 'admin123', role: 'admin' },
+    'user': { password: 'user123', role: 'user' }
+};
+
+function testLogin(username, password) {
+    if (USERS[username] && USERS[username].password === password) {
+        document.body.innerHTML += '<p style="color:green">LOGIN SUCCESS for ' + username + '</p>';
+    } else {
+        document.body.innerHTML += '<p style="color:red">LOGIN FAILED for ' + username + '</p>';
+    }
+}
+
+testLogin('admin', 'admin123');
+testLogin('user', 'user123');
+testLogin('wrong', 'wrong');
+</script>
+</body>
+</html>
