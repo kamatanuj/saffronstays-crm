@@ -7,9 +7,9 @@
     <meta http-equiv="Pragma" content="no-cache">
     <meta http-equiv="Expires" content="0">
     <script>
-        // Force cache refresh on new deployments - version: 2026-05-12-v1
+        // Force cache refresh on new deployments - version: 2026-05-10-v6
         (function() {
-            const BUILD_VERSION = '2026-05-12-v1';
+            const BUILD_VERSION = '2026-05-10-v8';
             const storedVersion = localStorage.getItem('app_version');
             if (storedVersion !== BUILD_VERSION) {
                 localStorage.setItem('app_version', BUILD_VERSION);
@@ -1181,22 +1181,22 @@
         <button class="logout-btn" style="background: rgba(16, 185, 129, 0.3); color: #10b981;" onclick="showChangePasswordModal()">🔑 Change Password</button>
     </div>
         <div class="logo-container">
-            <img src="saffronstays-logo.png" alt="SaffronStays Logo">
-            <h1>SaffronStays CRM</h1>
+            <img src="saffronstays-logo.jpg" alt="SaffronStays Logo">
+            <h1>LEADS CRM</h1>
         </div>
-        <div class="note">📅 Leads from SaffronStays AI Voice Concierge (Saffri) conversations</div>
+        <div class="note">📅 Leads from D-Insights AI Voice Agent conversations</div>
         
         <div class="stats">
             <div class="stat">
-                <div class="stat-value" id="stat-total">0</div>
+                <div class="stat-value" id="stat-total">174</div>
                 <div class="stat-label">Total Leads</div>
             </div>
             <div class="stat stat-hot">
-                <div class="stat-value" id="stat-hot">0</div>
+                <div class="stat-value" id="stat-hot">63</div>
                 <div class="stat-label">🔥 HOT</div>
             </div>
             <div class="stat stat-cold">
-                <div class="stat-value" id="stat-cold">0</div>
+                <div class="stat-value" id="stat-cold">111</div>
                 <div class="stat-label">❄️ COLD</div>
             </div>
             <div class="stat stat-email">
@@ -1214,9 +1214,9 @@
         </div>
 
         <div class="filter-btns">
-            <button class="filter-btn active" onclick="setCategory('all')">All (<span id="filter-all">0</span>)</button>
-            <button class="filter-btn" onclick="setCategory('HOT')">🔥 HOT (<span id="filter-hot">0</span>)</button>
-            <button class="filter-btn" onclick="setCategory('COLD')">❄️ COLD (<span id="filter-cold">0</span>)</button>
+            <button class="filter-btn active" onclick="setCategory('all')">All (<span id="filter-all">174</span>)</button>
+            <button class="filter-btn" onclick="setCategory('HOT')">🔥 HOT (<span id="filter-hot">63</span>)</button>
+            <button class="filter-btn" onclick="setCategory('COLD')">❄️ COLD (<span id="filter-cold">111</span>)</button>
             <button class="filter-btn" onclick="setCategory('EMAIL_ONLY')">📧 EMAIL (<span id="filter-email">0</span>)</button>
             <button class="filter-btn" onclick="setCategory('DUE')">📅 DUE (<span id="filter-due">0</span>)</button>
             <button class="filter-btn" onclick="setCategory('POSITIVE')">😊 POSITIVE (<span id="filter-positive">0</span>)</button>
@@ -1231,7 +1231,7 @@
         <div class="pagination" id="pagination"></div>
 
         <div class="last-updated">
-            Last updated: May 12, 2026 (4 leads from SaffronStays AI Voice Agent)<br>
+            Last updated: May 9, 2026 (174 leads from RupeeBoss AI Voice Agent)<br>
             <small>Source: D-Insights Agentic AI</small>
         </div>
 
@@ -1380,42 +1380,42 @@
 
         async function loadData() {
             try {
-                console.log('🔄 Loading data...');
                 // Always load fresh from source
                 const resp = await fetch('dashboard_data.json?v=' + new Date().getTime());
                 const data = await resp.json();
-                console.log('📊 Data loaded:', data);
                 
-                // Transform SaffronStays data to CRM format
-                allData = (data.leads || []).map(lead => ({
-                    id: lead.id,
-                    name: lead.name,
-                    phone: lead.phone,
-                    email: lead.email || '',
-                    date: lead.call_date,
-                    title: lead.call_summary || lead.location_interest || 'Villa Inquiry',
-                    category: lead.status || 'HOT',
-                    duration: lead.call_duration,
-                    transcript: lead.full_transcript,
-                    summary: lead.transcript_summary,
-                    sentiment: {
-                        label: (lead.sentiment || 'NEUTRAL').toLowerCase(),
-                        score: lead.sentiment_score || 0.5,
-                        emoji: lead.sentiment === 'POSITIVE' ? '😊' : lead.sentiment === 'NEGATIVE' ? '😠' : '😐',
-                        interest: lead.sentiment === 'POSITIVE' ? 'High' : lead.sentiment === 'NEGATIVE' ? 'Low' : 'Medium',
-                        positive_count: lead.sentiment_positive || 0,
-                        negative_count: lead.sentiment_negative || 0,
-                        total_keywords: (lead.sentiment_positive || 0) + (lead.sentiment_negative || 0)
-                    },
-                    // Extra fields for villa data
-                    location_interest: lead.location_interest,
-                    dates: lead.dates,
-                    guests: lead.guests,
-                    budget_range: lead.budget_range,
-                    villa_name: lead.villa_name
-                }));
+                // Transform SaffronStays data to match Rupeeboss CRM format
+                allData = (data.leads || []).map(lead => {
+                    return {
+                        id: lead.id,
+                        name: lead.name || 'Unknown',
+                        phone: lead.phone || '',
+                        email: lead.email || '',
+                        date: lead.call_date,
+                        title: lead.call_summary || lead.location_interest || 'Villa Inquiry',
+                        category: lead.status || 'HOT',
+                        duration: lead.call_duration || 0,
+                        transcript: lead.full_transcript || '',
+                        summary: lead.transcript_summary || '',
+                        sentiment: {
+                            label: (lead.sentiment || 'neutral').toLowerCase(),
+                            score: lead.sentiment_score || 0.5,
+                            emoji: lead.sentiment === 'POSITIVE' ? '😊' : lead.sentiment === 'NEGATIVE' ? '😠' : '😐',
+                            interest: lead.sentiment === 'POSITIVE' ? 'High' : lead.sentiment === 'NEGATIVE' ? 'Low' : 'Medium',
+                            positive_count: lead.sentiment_positive || 0,
+                            negative_count: lead.sentiment_negative || 0,
+                            total_keywords: (lead.sentiment_positive || 0) + (lead.sentiment_negative || 0)
+                        },
+                        // Villa-specific fields
+                        location_interest: lead.location_interest,
+                        dates: lead.dates,
+                        guests: lead.guests,
+                        budget_range: lead.budget_range,
+                        villa_name: lead.villa_name
+                    };
+                });
                 
-                console.log('✅ Transformed data:', allData.length, 'leads');
+                console.log('✅ Loaded', allData.length, 'leads');
                 
                 // Filter out deleted leads from localStorage
                 const deletedLeads = JSON.parse(localStorage.getItem('saffronstays_deleted_leads') || '[]');
@@ -1433,18 +1433,6 @@
                 if (currentCategory === 'DUE') {
                     await loadAllFollowUps();
                 }
-                
-            } catch (err) {
-                console.error('❌ Error loading data:', err);
-                document.getElementById('leads-container').innerHTML = `
-                    <div style="text-align: center; padding: 40px; color: #DC2626;">
-                        <h3>❌ Error Loading Data</h3>
-                        <p>${err.message}</p>
-                        <button class="login-btn" onclick="loadData()" style="margin-top: 20px;">🔄 Retry</button>
-                    </div>
-                `;
-            }
-        }
             } catch (e) {
                 console.error('Error loading data:', e);
                 alert('Failed to load data from server. Please refresh the page.');
@@ -1539,9 +1527,9 @@
             return allData.filter(row => {
                 const matchCat = currentCategory === 'all' || row.category === currentCategory;
                 const matchSearch = !searchQuery || 
-                    (row.name && row.name.toLowerCase().includes(searchQuery)) || 
-                    (row.email && row.email.toLowerCase().includes(searchQuery)) || 
-                    (row.phone && row.phone.includes(searchQuery)) ||
+                    row.name.toLowerCase().includes(searchQuery) || 
+                    row.email.toLowerCase().includes(searchQuery) || 
+                    row.phone.includes(searchQuery) ||
                     (row.title && row.title.toLowerCase().includes(searchQuery));
                 
                 // Handle DUE filter
@@ -1575,11 +1563,11 @@
             }
             
             // Fallback to a generic summary if none exists
-            const name = lead.name || 'Guest';
-            const topic = lead.title || 'Villa Inquiry';
+            const name = lead.name || 'Customer';
+            const topic = lead.title || 'Loan Inquiry';
             const phone = lead.phone || 'N/A';
             
-            return `${name} is interested in SaffronStays villa. Location: ${topic}. Phone: ${phone}. Please review the transcript for full details.`;
+            return `${name} contacted SaffronStays regarding ${topic}. Phone: ${phone}. Please review the transcript for full details.`;
         }
 
         function generateTranscript(lead) {
@@ -1655,57 +1643,72 @@
                 return;
             }
             
-            const name = lead.name || 'Guest';
-            const topic = lead.location_interest || 'Villa Inquiry';
+            const name = lead.name || 'Customer';
+            const topic = lead.title || 'Business Loan';
             const phone = lead.phone || '';
             const transcript = lead.transcript || '';
-            const summary = lead.transcript_summary || '';
+            const summary = lead.summary || '';
             
             // Extract key information from transcript
-            let location = lead.location_interest || '';
-            let travelDates = lead.dates || '';
-            let guests = lead.guests || '';
+            let loanType = 'Business Loan';
+            let loanAmount = '';
+            let purpose = '';
+            let employment = '';
+            let income = '';
+            let creditScore = '';
+            let experience = '';
+            let companyName = '';
             
-            // Parse transcript for villa details
+            // Parse transcript for key details
             if (transcript) {
                 const lowerTranscript = transcript.toLowerCase();
                 
-                // Extract villa name if not already in lead data
-                if (!location) {
-                    const locations = ['goa', 'alibaug', 'lonavala', 'karjat', 'kamshet', 'pawna', 'nashik', 'himachal', 'manali', 'shimla', 'kerala', 'coorg'];
-                    for (const loc of locations) {
-                        if (lowerTranscript.includes(loc)) {
-                            location = loc.charAt(0).toUpperCase() + loc.slice(1);
-                            break;
-                        }
-                    }
-                }
+                // Detect loan type
+                if (lowerTranscript.includes('personal loan')) loanType = 'Personal Loan';
+                else if (lowerTranscript.includes('home loan')) loanType = 'Home Loan';
+                else if (lowerTranscript.includes('business loan')) loanType = 'Business Loan';
+                else if (lowerTranscript.includes('loan against property')) loanType = 'Loan Against Property';
                 
-                // Extract dates if not already in lead data
-                if (!travelDates) {
-                    const dateMatch = transcript.match(/(\d{1,2}(?:st|nd|rd|th)?\s+(?:may|june|july|august|september|october|november|december|jan|feb|mar|apr)[a-z]*)/gi);
-                    if (dateMatch) travelDates = dateMatch.join(', ');
-                }
+                // Extract loan amount
+                const amountMatch = transcript.match(/(\d+\s*(?:lakh|lakhs|crore|crores|cr))/i);
+                if (amountMatch) loanAmount = amountMatch[0];
                 
-                // Extract guests if not already in lead data
-                if (!guests) {
-                    const guestMatch = transcript.match(/(\d+)\s*(?:people|guests|persons|adults)/i);
-                    if (guestMatch) guests = guestMatch[1];
-                }
-            }
+                // Extract income
+                const incomeMatch = transcript.match(/(?:income|salary|turnover)\s*(?:is|of|about|approximately)?\s*(?:₹|Rs\.?|INR)?\s*(\d+[,\d]*\s*(?:k|thousand|lakh|lakhs|crore|crores)?)/i);
+                if (incomeMatch) income = incomeMatch[1];
+                
+                // Extract employment type
+                if (lowerTranscript.includes('salaried')) employment = 'Salaried';
+                else if (lowerTranscript.includes('self-employed')) employment = 'Self-employed';
+                else if (lowerTranscript.includes('business')) employment = 'Business Owner';
+                else if (lowerTranscript.includes('professional')) employment = 'Professional';
+                
+                // Extract experience
+                const expMatch = transcript.match(/(\d+)\s*(?:years?|yrs?)\s*(?:of\s*)?(?:experience|work|business)/i);
+                if (expMatch) experience = expMatch[1] + ' years';
+                
+                // Extract credit score
+                const csMatch = transcript.match(/(?:credit\s*score|cibil)\s*(?:is|of|about)?\s*(\d+)/i);
+                if (csMatch) creditScore = csMatch[1];
             }
             
             // Build dynamic email based on extracted information
             let personalizationDetails = '';
             
-            if (lead.villa_name) {
-                personalizationDetails += `\n- Villa of Interest: ${lead.villa_name}`;
+            if (loanAmount) {
+                personalizationDetails += `\n- Loan Amount Required: ${loanAmount}`;
             }
-            if (travelDates) {
-                personalizationDetails += `\n- Travel Dates: ${travelDates}`;
+            if (income) {
+                personalizationDetails += `\n- Your Income/Turnover: ₹${income}`;
             }
-            if (guests) {
-                personalizationDetails += `\n- Number of Guests: ${guests}`;
+            if (employment) {
+                personalizationDetails += `\n- Employment Type: ${employment}`;
+            }
+            if (experience) {
+                personalizationDetails += `\n- Work Experience: ${experience}`;
+            }
+            if (creditScore) {
+                personalizationDetails += `\n- Credit Score: ${creditScore}`;
             }
             
             // Create the email
@@ -1722,10 +1725,10 @@ Based on your requirements, our villa experts will:
 4. Assist with transportation and local recommendations
 
 Your Inquiry Details:
-- Location: ${location || 'To be discussed'}
-- Dates: ${travelDates || lead.dates || 'To be confirmed'}
-- Guests: ${guests || lead.guests || 'To be confirmed'}
-- Villa Preference: ${villaName || 'To be recommended'}
+- Location: ${lead.location_interest || 'To be discussed'}
+- Dates: ${lead.dates || 'To be confirmed'}
+- Guests: ${lead.guests || 'To be confirmed'}
+- Villa Preference: ${lead.villa_name || 'To be recommended'}
 - Budget: ${lead.budget_range || 'To be discussed'}
 
 Next Steps:
@@ -1753,7 +1756,7 @@ Team SaffronStays
 🌐 www.saffronstays.com
 
 ---
-This email was generated based on your conversation with SaffronStays AI Concierge on ${lead.date}. Please do not reply directly to this automated message. Contact our team using the details above.`;
+This email was generated based on your conversation with SaffronStays AI Concierge Saffri on ${lead.date}. Please do not reply directly to this automated message. Contact our team using the details above.`;
             
             const subject = `Your SaffronStays Villa Inquiry - Follow-up from Saffri`;
             
@@ -1899,14 +1902,12 @@ ${body.replace(/</g, '&lt;').replace(/>/g, '&gt;')}
                                     <div class="section-header">📝 Conversation Transcript</div>
                                     <div class="section-content">${transcript}</div>
                                 </div>
-                                <div style="padding: 15px; background: #F8FAFC; border-radius: 8px; margin-top: 10px; border: 1px solid #E2E8F0;">
-                                    <div style="font-size: 12px; color: #64748B; margin-bottom: 8px; font-weight: 600;">🎯 SENTIMENT ANALYSIS</div>
                                     <div class="sentiment-bar">
                                         <div class="sentiment-fill sentiment-${lead.sentiment.label}" style="width: ${Math.abs(lead.sentiment.score * 100)}%;"></div>
                                     </div>
                                     <div class="sentiment-details">
                                         <span class="sentiment-emoji">${lead.sentiment.emoji}</span>
-                                        <span class="sentiment-label">${lead.sentiment.label.toUpperCase()}</span>
+                                        <span class="sentiment-label">${lead.sentiment.label.toUpperCase()} (${lead.sentiment.score})</span>
                                         <span class="sentiment-interest">Interest: ${lead.sentiment.interest}</span>
                                     </div>
                                     <div class="sentiment-keywords">

@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>Test Data Loading</title>
+</head>
+<body>
+  <h1>SaffronStays CRM Debug</h1>
+  <div id="status">Loading...</div>
+  <div id="output"></div>
+  <script>
+    async function testLoad() {
+      try {
+        document.getElementById('status').textContent = 'Fetching data...';
+        const resp = await fetch('dashboard_data.json');
+        const data = await resp.json();
+        
+        document.getElementById('status').textContent = 'Data loaded: ' + data.leads.length + ' leads';
+        
+        let html = '';
+        data.leads.forEach((lead, i) => {
+          html += `<div style="border:1px solid #ccc;padding:10px;margin:10px;">
+            <b>Lead ${i+1}: ${lead.name}</b><br>
+            ID: ${lead.id}<br>
+            Phone: ${lead.phone || 'N/A'}<br>
+            Status: ${lead.status}<br>
+            Sentiment: ${lead.sentiment}<br>
+            Call Date: ${lead.call_date}<br>
+            Summary: ${(lead.call_summary || '').substring(0, 50)}...
+          </div>`;
+        });
+        document.getElementById('output').innerHTML = html;
+      } catch (err) {
+        document.getElementById('status').textContent = 'ERROR: ' + err.message;
+        document.getElementById('output').textContent = err.stack;
+      }
+    }
+    testLoad();
+  </script>
+</body>
+</html>
