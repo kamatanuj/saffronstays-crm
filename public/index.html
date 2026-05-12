@@ -1411,12 +1411,16 @@
 
         async function loadData() {
             try {
+                console.log('🔄 loadData() started...');
                 // Always load fresh from source
                 const resp = await fetch('dashboard_data.json?v=' + new Date().getTime());
+                console.log('📡 Fetch response:', resp.status);
                 const data = await resp.json();
+                console.log('📊 Data received:', data.company, '-', data.total_leads, 'leads');
                 
                 // Transform SaffronStays data to match CRM format
                 allData = (data.leads || []).map(lead => {
+                    console.log('📝 Processing lead:', lead.id, lead.name);
                     return {
                         id: lead.id,
                         name: lead.name || 'Unknown',
