@@ -1380,9 +1380,11 @@
 
         async function loadData() {
             try {
+                console.log('🔄 Loading data...');
                 // Always load fresh from source
                 const resp = await fetch('dashboard_data.json?v=' + new Date().getTime());
                 const data = await resp.json();
+                console.log('📊 Data loaded:', data);
                 
                 // Transform SaffronStays data to CRM format
                 allData = (data.leads || []).map(lead => ({
@@ -1413,6 +1415,8 @@
                     villa_name: lead.villa_name
                 }));
                 
+                console.log('✅ Transformed data:', allData.length, 'leads');
+                
                 // Filter out deleted leads from localStorage
                 const deletedLeads = JSON.parse(localStorage.getItem('saffronstays_deleted_leads') || '[]');
                 if (deletedLeads.length > 0) {
@@ -1429,6 +1433,18 @@
                 if (currentCategory === 'DUE') {
                     await loadAllFollowUps();
                 }
+                
+            } catch (err) {
+                console.error('❌ Error loading data:', err);
+                document.getElementById('leads-container').innerHTML = `
+                    <div style="text-align: center; padding: 40px; color: #DC2626;">
+                        <h3>❌ Error Loading Data</h3>
+                        <p>${err.message}</p>
+                        <button class="login-btn" onclick="loadData()" style="margin-top: 20px;">🔄 Retry</button>
+                    </div>
+                `;
+            }
+        }
             } catch (e) {
                 console.error('Error loading data:', e);
                 alert('Failed to load data from server. Please refresh the page.');
@@ -1682,8 +1698,8 @@
             // Build dynamic email based on extracted information
             let personalizationDetails = '';
             
-            if (villaName) {
-                personalizationDetails += `\n- Villa of Interest: ${villaName}`;
+            if (lead.villa_name) {
+                personalizationDetails += `\n- Villa of Interest: ${lead.villa_name}`;
             }
             if (travelDates) {
                 personalizationDetails += `\n- Travel Dates: ${travelDates}`;
