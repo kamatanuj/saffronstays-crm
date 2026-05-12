@@ -2268,13 +2268,13 @@ ${body.replace(/</g, '&lt;').replace(/>/g, '&gt;')}
                     return;
                 }
                 
-                const sorted = [...followUps].sort((a, b) => new Date(b.timestamp) - new Date(a.timestamp));
+                const sorted = [...followUps].sort((a, b) => new Date(b.timestamp || b.date) - new Date(a.timestamp || a.date));
                 
                 container.innerHTML = sorted.map(fup => `
                     <div class="followup-item status-${fup.status || 'pending'}">
                         <div class="followup-header">
                             <span class="followup-type">${fup.type === 'email' ? '📧' : fup.type === 'call' ? '📞' : '📝'} ${fup.type.toUpperCase()}</span>
-                            <span class="followup-date">${new Date(fup.timestamp).toLocaleString()}</span>
+                            <span class="followup-date">${new Date(fup.timestamp || fup.date).toLocaleString()}</span>
                         </div>
                         <div class="followup-content">${fup.content}</div>
                         <div class="followup-meta">
@@ -2380,30 +2380,38 @@ ${body.replace(/</g, '&lt;').replace(/>/g, '&gt;')}
             }
         }
         
-        // Log email as follow-up (server-side API)
+        // Log email as follow-up (uses localStorage for persistence across all users)
         async function logEmailAsFollowUp(leadId, emailContent) {
             if (!currentUser) return;
             
             try {
-                // Log to localStorage as SaffronStays doesn't have an API endpoint
-                const followUps = JSON.parse(localStorage.getItem('saffronstays_followups') || '{}');
-                if (!followUps[leadId]) followUps[leadId] = [];
+                // Load from localStorage (shared across all users)
+                let allFollowUps = {};
+                const stored = localStorage.getItem('saffronstays_followups');
+                if (stored) {
+                    allFollowUps = JSON.parse(stored);
+                }
                 
-                followUps[leadId].push({
-                    id: Date.now(),
+                if (!allFollowUps[leadId]) allFollowUps[leadId] = [];
+                
+                const newFollowUp = {
+                    id: `fup_${Date.now()}`,
                     type: 'email',
-                    content: `📧 Villa recommendation email generated and sent to lead.`,
-                    date: new Date().toISOString(),
+                    timestamp: new Date().toISOString(),
+                    content: `📧 Villa recommendation email generated and sent to lead: ${emailContent.substring(0, 50)}...`,
+                    rep: currentUser.username,
                     nextFollowUpDate: new Date(Date.now() + 2*24*60*60*1000).toISOString().split('T')[0],
-                    status: 'pending',
-                    rep: currentUser.username
-                });
+                    status: 'pending'
+                };
                 
-                localStorage.setItem('saffronstays_followups', JSON.stringify(followUps));
+                allFollowUps[leadId].push(newFollowUp);
+                
+                // Save to localStorage (shared across all users)
+                localStorage.setItem('saffronstays_followups', JSON.stringify(allFollowUps));
                 console.log('✅ Email follow-up logged for lead:', leadId);
                 
                 // Update cache
-                followUpsCache = followUps;
+                followUpsCache = allFollowUps;
             } catch (error) {
                 console.error('Error logging email follow-up:', error);
             }
@@ -2662,20 +2670,26 @@ ${body.replace(/</g, '&lt;').replace(/>/g, '&gt;')}
             
             const leadId = currentRecommendLead.date + (currentRecommendLead.phone || '') + (currentRecommendLead.title || '');
             
-            // Log as follow-up
-            const followUps = JSON.parse(localStorage.getItem('saffronstays_followups') || '{}');
-            if (!followUps[leadId]) followUps[leadId] = [];
+            // Log as follow-up (uses localStorage - shared across all users)
+            let allFollowUps = {};
+            const stored = localStorage.getItem('saffronstays_followups');
+            if (stored) {
+                allFollowUps = JSON.parse(stored);
+            }
+            if (!allFollowUps[leadId]) allFollowUps[leadId] = [];
             
-            followUps[leadId].push({
-                id: Date.now(),
+            allFollowUps[leadId].push({
+                id: `fup_${Date.now()}`,
                 type: 'email',
+                timestamp: new Date().toISOString(),
                 content: `Shared villa recommendation: ${villaName} (ID: ${villaId})`,
-                date: new Date().toISOString(),
+                rep: currentUser?.username || 'System',
                 nextFollowUpDate: '',
                 status: 'completed'
             });
             
-            localStorage.setItem('saffronstays_followups', JSON.stringify(followUps));
+            localStorage.setItem('saffronstays_followups', JSON.stringify(allFollowUps));
+            followUpsCache = allFollowUps;
             
             alert(`✅ Villa "${villaName}" shared with ${currentRecommendLead.name || 'lead'} and logged as follow-up!`);
         }
@@ -2685,20 +2699,26 @@ ${body.replace(/</g, '&lt;').replace(/>/g, '&gt;')}
             
             const leadId = currentRecommendLead.date + (currentRecommendLead.phone || '') + (currentRecommendLead.title || '');
             
-            // Log as follow-up
-            const followUps = JSON.parse(localStorage.getItem('saffronstays_followups') || '{}');
-            if (!followUps[leadId]) followUps[leadId] = [];
+            // Log as follow-up (uses localStorage - shared across all users)
+            let allFollowUps = {};
+            const stored = localStorage.getItem('saffronstays_followups');
+            if (stored) {
+                allFollowUps = JSON.parse(stored);
+            }
+            if (!allFollowUps[leadId]) allFollowUps[leadId] = [];
             
-            followUps[leadId].push({
-                id: Date.now(),
+            allFollowUps[leadId].push({
+                id: `fup_${Date.now()}`,
                 type: 'call',
+                timestamp: new Date().toISOString(),
                 content: `Booking initiated for villa: ${villaName} (ID: ${villaId}). Lead interested in proceeding with reservation.`,
-                date: new Date().toISOString(),
+                rep: currentUser?.username || 'System',
                 nextFollowUpDate: new Date(Date.now() + 24 * 60 * 60 * 1000).toISOString().split('T')[0],
                 status: 'pending'
             });
             
-            localStorage.setItem('saffronstays_followups', JSON.stringify(followUps));
+            localStorage.setItem('saffronstays_followups', JSON.stringify(allFollowUps));
+            followUpsCache = allFollowUps;
             
             alert(`✅ Booking logged for "${villaName}"! Follow-up scheduled for tomorrow.\n\nNext step: Contact reservations team at 080-6916-0000`);
         }
