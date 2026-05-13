@@ -1464,10 +1464,8 @@
                 updateStats();
                 renderTable();
                 
-                // Load follow-ups for DUE filter
-                if (currentCategory === 'DUE') {
-                    await loadAllFollowUps();
-                }
+                // Load follow-ups from localStorage on every data load
+                await loadAllFollowUps();
                 
                 console.log('✅ Data loading complete. Stats updated.');
             } catch (e) {
