@@ -1456,7 +1456,7 @@
                 const deletedLeads = JSON.parse(localStorage.getItem('saffronstays_deleted_leads') || '[]');
                 if (deletedLeads.length > 0) {
                     allData = allData.filter(r => {
-                        const leadId = r.date + (r.phone || '') + (r.title || '');
+                        const leadId = getLeadId(r);
                         return !deletedLeads.includes(leadId);
                     });
                 }
@@ -1523,7 +1523,7 @@
             if (Object.keys(followUpsCache).length > 0) {
                 const today = new Date().toISOString().split('T')[0];
                 dueCount = allData.filter(row => {
-                    const leadId = row.date + (row.phone || '') + (row.title || '');
+                    const leadId = getLeadId(row);
                     const followUps = followUpsCache[leadId] || [];
                     return followUps.some(fup => 
                         fup.nextFollowUpDate && 
@@ -1577,7 +1577,7 @@
                 
                 // Handle DUE filter
                 if (currentCategory === 'DUE') {
-                    const leadId = row.date + (row.phone || '') + (row.title || '');
+                    const leadId = getLeadId(row);
                     const followUps = followUpsCache[leadId] || [];
                     const today = new Date().toISOString().split('T')[0];
                     return followUps.some(fup => 
@@ -1646,7 +1646,7 @@
                 return;
             }
             
-            const index = allData.findIndex(r => (r.date + (r.phone || '') + (r.title || '')) === leadId);
+            const index = allData.findIndex(r => getLeadId(r) === leadId);
             if (index > -1) {
                 // Remove from local array
                 const removedLead = allData.splice(index, 1)[0];
@@ -2149,7 +2149,7 @@ ${body.replace(/</g, '&lt;').replace(/>/g, '&gt;')}
             }
             
             container.innerHTML = pageData.map((row) => {
-                const leadId = row.date + (row.phone || '') + (row.title || '');
+                const leadId = getLeadId(row);
                 const shortTitle = row.title ? (row.title.length > 50 ? row.title.substring(0, 50) + '...' : row.title) : 'General Inquiry';
                 
                 return `
@@ -2550,13 +2550,14 @@ ${body.replace(/</g, '&lt;').replace(/>/g, '&gt;')}
         
         // Show recommendations modal
         async function showVillaRecommendations(leadId) {
-            const lead = allData.find(r => (r.date + (r.phone || '') + (r.title || '')) === leadId);
+            const lead = allData.find(r => getLeadId(r) === leadId);
             if (!lead) {
                 alert('Lead not found!');
                 return;
             }
             
             currentRecommendLead = lead;
+            console.log('🔍 Showing villa recommendations for lead:', lead.name, 'ID:', getLeadId(lead));
             
             // Load villa inventory if not loaded
             if (!villaInventory.length) {
@@ -2668,57 +2669,88 @@ ${body.replace(/</g, '&lt;').replace(/>/g, '&gt;')}
         function shareVillaWithLead(villaId, villaName) {
             if (!currentRecommendLead) return;
             
-            const leadId = currentRecommendLead.date + (currentRecommendLead.phone || '') + (currentRecommendLead.title || '');
+            const leadId = getLeadId(currentRecommendLead);
+            console.log('📌 Sharing villa for leadId:', leadId, 'Lead:', currentRecommendLead.name);
             
             // Log as follow-up (uses localStorage - shared across all users)
             let allFollowUps = {};
             const stored = localStorage.getItem('saffronstays_followups');
             if (stored) {
                 allFollowUps = JSON.parse(stored);
+                console.log('📂 Loaded existing follow-ups:', Object.keys(allFollowUps).length, 'leads');
             }
             if (!allFollowUps[leadId]) allFollowUps[leadId] = [];
             
-            allFollowUps[leadId].push({
+            const newFollowUp = {
                 id: `fup_${Date.now()}`,
                 type: 'email',
                 timestamp: new Date().toISOString(),
-                content: `Shared villa recommendation: ${villaName} (ID: ${villaId})`,
+                content: `📤 Shared villa recommendation: ${villaName} (ID: ${villaId})`,
                 rep: currentUser?.username || 'System',
                 nextFollowUpDate: '',
                 status: 'completed'
-            });
+            };
             
+            allFollowUps[leadId].push(newFollowUp);
+            console.log('✅ Added share follow-up:', newFollowUp);
+            
+            // Save to localStorage
             localStorage.setItem('saffronstays_followups', JSON.stringify(allFollowUps));
-            followUpsCache = allFollowUps;
+            console.log('💾 Saved to localStorage');
+            
+            // Verify save
+            const verify = JSON.parse(localStorage.getItem('saffronstays_followups'));
+            console.log('✅ Verified save:', verify[leadId]?.length || 0, 'follow-ups for this lead');
+            
+            // Update cache
+            followUpsCache[leadId] = allFollowUps[leadId];
             
             alert(`✅ Villa "${villaName}" shared with ${currentRecommendLead.name || 'lead'} and logged as follow-up!`);
+        }
+        
+        function getLeadId(lead) {
+            // Consistent lead ID generation
+            return (lead.date || '') + (lead.phone || '') + (lead.title || '');
         }
         
         function bookVillaForLead(villaId, villaName) {
             if (!currentRecommendLead) return;
             
-            const leadId = currentRecommendLead.date + (currentRecommendLead.phone || '') + (currentRecommendLead.title || '');
+            const leadId = getLeadId(currentRecommendLead);
+            console.log('📌 Booking villa for leadId:', leadId, 'Lead:', currentRecommendLead.name);
             
             // Log as follow-up (uses localStorage - shared across all users)
             let allFollowUps = {};
             const stored = localStorage.getItem('saffronstays_followups');
             if (stored) {
                 allFollowUps = JSON.parse(stored);
+                console.log('📂 Loaded existing follow-ups:', Object.keys(allFollowUps).length, 'leads');
             }
             if (!allFollowUps[leadId]) allFollowUps[leadId] = [];
             
-            allFollowUps[leadId].push({
+            const newFollowUp = {
                 id: `fup_${Date.now()}`,
                 type: 'call',
                 timestamp: new Date().toISOString(),
-                content: `Booking initiated for villa: ${villaName} (ID: ${villaId}). Lead interested in proceeding with reservation.`,
+                content: `🏡 Booking initiated for villa: ${villaName} (ID: ${villaId}). Lead interested in proceeding with reservation.`,
                 rep: currentUser?.username || 'System',
                 nextFollowUpDate: new Date(Date.now() + 24 * 60 * 60 * 1000).toISOString().split('T')[0],
                 status: 'pending'
-            });
+            };
             
+            allFollowUps[leadId].push(newFollowUp);
+            console.log('✅ Added booking follow-up:', newFollowUp);
+            
+            // Save to localStorage
             localStorage.setItem('saffronstays_followups', JSON.stringify(allFollowUps));
-            followUpsCache = allFollowUps;
+            console.log('💾 Saved to localStorage');
+            
+            // Verify save
+            const verify = JSON.parse(localStorage.getItem('saffronstays_followups'));
+            console.log('✅ Verified save:', verify[leadId]?.length || 0, 'follow-ups for this lead');
+            
+            // Update cache
+            followUpsCache[leadId] = allFollowUps[leadId];
             
             alert(`✅ Booking logged for "${villaName}"! Follow-up scheduled for tomorrow.\n\nNext step: Contact reservations team at 080-6916-0000`);
         }
@@ -2824,7 +2856,7 @@ ${body.replace(/</g, '&lt;').replace(/>/g, '&gt;')}
             
             // Get documents from localStorage for this lead
             let allDocs = JSON.parse(localStorage.getItem('saffronstays_documents') || '[]');
-            const leadId = lead.date + (lead.phone || '') + (lead.title || '');
+            const leadId = getLeadId(lead);
             const leadDocs = allDocs.filter(d => d.leadId === leadId);
             
             // Merge with any documents from the lead object (for backward compatibility)
